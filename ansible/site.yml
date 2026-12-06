@@ -1,0 +1,27 @@
+---
+- name: Configure and deploy devops VM
+  hosts: vm
+  become: true
+
+  roles:
+    - base
+    - ssh
+    - nginx
+    - app
+
+  handlers:
+    - name: Validate Nginx before reload
+      ansible.builtin.command: nginx -t
+      changed_when: false
+      listen: Reload Nginx
+
+    - name: Reload Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
+      listen: Reload Nginx
+
+    - name: Restart SSH
+      ansible.builtin.service:
+        name: ssh
+        state: restarted
